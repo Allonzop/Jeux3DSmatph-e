@@ -65,3 +65,23 @@ export type EnemyCombatState = {
 };
 
 export const enemyStates = new Map<string, EnemyCombatState>();
+
+/**
+ * Le registre des monstres montes, accessible depuis la page.
+ *
+ * Meme raison que `window.__villageStore` (voir `store.ts`) : les outils de
+ * `tools/game-check` pilotent le jeu construit et ne peuvent rien importer.
+ * Le magasin ne dit pas quels monstres sont *montes* dans la scene, ni ou ils
+ * en sont — c'est ce registre qui le sait. `wave.mjs --tardive` s'en sert pour
+ * verifier qu'aucun monstre vivant n'est demonte en cours de vague (le defaut
+ * du 2026-11-26, invisible depuis le magasin).
+ */
+declare global {
+  interface Window {
+    __villageLive?: { enemyPositions: typeof enemyPositions };
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.__villageLive = { enemyPositions };
+}

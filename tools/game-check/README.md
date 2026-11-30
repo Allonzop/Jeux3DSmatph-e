@@ -41,17 +41,28 @@ terre — ça ressemble à un bug, ça n'en est pas un.
 ## `wave.mjs` — jouer
 
 ```bash
-node tools/game-check/wave.mjs --check      # les deux scénarios, sort en 1 si l'un ment
+node tools/game-check/wave.mjs --check      # les trois scénarios, sort en 1 si l'un ment
 node tools/game-check/wave.mjs              # sans tourelle
 node tools/game-check/wave.mjs --tourelle   # avec
+node tools/game-check/wave.mjs --tardive    # vague 5, village bâti avec Bar
 ```
 
-`--check` vérifie deux propriétés qui définissent le jeu :
+`--check` vérifie deux propriétés qui définissent le jeu, puis une vague
+tardive :
 
 | scénario | attendu |
 |---|---|
 | joueur passif, sans tourelle | **défaite** |
 | tourelle construite | **victoire** |
+| vague 5 (11 monstres), village bâti avec Bar | toute la vague montée, aucun monstre vivant démonté ni reparti vers le bord, aucune erreur console, une issue atteinte |
+
+Le troisième existe parce que les vagues 1 et 2 passent sous le seuil de
+l'apparition échelonnée (six monstres) : un défaut qui ne touche que les
+vagues suivantes a vécu des semaines sans qu'aucun outil le voie. Il lit le
+registre des monstres montés par `window.__villageLive` (exposé dans
+`scene/utils.ts`). Son issue — victoire ou défaite — n'est pas jugée : elle
+dépend de l'équilibrage. Pour jouer une autre vague, changer `LATE_WAVE` dans
+`wave.mjs`.
 
 La première a longtemps été fausse — on gagnait sans rien faire. Si elle
 retombe, le jeu n'a plus d'enjeu. Lancez cette commande après toute
