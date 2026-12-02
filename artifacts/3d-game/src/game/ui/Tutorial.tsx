@@ -64,7 +64,7 @@ const CARDS: Card[][] = [
     { title: 'Ouvrez le chantier', text: 'Bouton « Construire », en bas à gauche.' },
     { title: 'Choisissez la hutte', text: 'Onglet « Production », puis « Placer ».' },
     { title: 'Visez', text: 'Glissez le doigt sur le sol, puis « Poser ici ».' },
-    { title: 'Payez-la', text: 'Enfin « Construire » dans sa fiche.', waits: true },
+    { title: 'Payez-la', text: 'Touchez la hutte, puis «\u00A0Construire\u00A0» dans sa fiche.', waits: true },
   ],
   // Etape 3 — la vague
   [
@@ -80,6 +80,10 @@ const CARDS: Card[][] = [
   ],
 ];
 
+/** Etape « batir » du magasin, et sa carte « Payez-la » (la derniere). */
+const BUILD_STEP = 2;
+const PAY_CARD = CARDS[BUILD_STEP].length - 1;
+
 /** Demi-largeur de l'étiquette « NOYAU » de la scène, marge comprise (px). */
 const LABEL_REACH = 82;
 
@@ -87,7 +91,17 @@ export function Tutorial() {
   const step = useGameStore(state => state.tutorialStep);
   const skipTutorial = useGameStore(state => state.skipTutorial);
   const advanceTutorial = useGameStore(state => state.advanceTutorial);
-  const [card, setCard] = useState(0);
+  const [readCard, setCard] = useState(0);
+  // Les cartes d'une etape se lisent avec « Suivant », mais le joueur n'attend
+  // pas d'avoir tout lu pour agir : le bouton « Construire » clignote, il le
+  // touche des la premiere carte, choisit la hutte et la pose. La carte
+  // restait alors sur « La hutte — elle fabrique des boulons », quatre
+  // « Suivant » avant la seule consigne encore utile. Une fois la hutte posee
+  // mais pas payee, on saute donc droit a « Payez-la ».
+  const hutPosed = useGameStore(
+    state => !!state.buildingPositions['hutte'] && (state.buildingLevels['hutte'] ?? 0) === 0,
+  );
+  const card = step === BUILD_STEP && hutPosed ? Math.max(readCard, PAY_CARD) : readCard;
 
   // Chaque etape du magasin repart de sa premiere carte.
   useEffect(() => { setCard(0); }, [step]);
