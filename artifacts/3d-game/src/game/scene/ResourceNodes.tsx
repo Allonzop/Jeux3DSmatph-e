@@ -130,7 +130,12 @@ function ResourceNode({ def }: { def: NodeDef }) {
         displayAccum.current = 0;
         setCooldownTime(def.cooldown);
         addResources({ [def.id]: def.amount });
-        useGameStore.getState().notifyTutorial('harvest');
+        // L'etape « boulons » du tutoriel ne se valide que sur des boulons.
+        // Le gisement de matiere floue est sur le chemin du joueur qui glisse
+        // vers la droite : il la validait sans qu'aucune de ses trois cartes
+        // ait ete affichee, et on arrivait a « La hutte » sans savoir ce
+        // qu'est un boulon.
+        if (def.id === 'boulons') useGameStore.getState().notifyTutorial('harvest');
         useGameStore.getState().addXp(XP.harvest);
         sfx.harvest();
         // Le chiffre part du gisement : on voit *ou* on a gagne quoi, ce qui
