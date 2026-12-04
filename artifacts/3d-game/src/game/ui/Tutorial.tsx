@@ -84,6 +84,33 @@ const CARDS: Card[][] = [
 const BUILD_STEP = 2;
 const PAY_CARD = CARDS[BUILD_STEP].length - 1;
 
+/** Etape « la vague » du magasin, et l'etape de cloture qui la suit. */
+const WAVE_STEP = 3;
+const END_STEP = TUTORIAL_DONE - 1;
+
+/**
+ * Pendant la vague du tutoriel. La carte restait sur « Lancez ! Bouton
+ * « Lancer la vague », en bas a droite » alors que le bouton avait disparu
+ * et que les monstres arrivaient : la seule consigne utile a ce moment-la
+ * est de s'en approcher.
+ */
+const FIGHT_CARD: Card = {
+  title: 'Défendez !',
+  text: 'Approchez-vous des monstres : le héros tire seul.',
+  waits: true,
+};
+
+/**
+ * Cloture quand la premiere vague est perdue — le cas ordinaire d'un joueur
+ * qui regarde sans bouger. « Bravo ! Le village est a vous » s'affichait
+ * alors juste au-dessus du panneau « Defaite… ». Le conseil reprend le
+ * libelle du bandeau d'objectif qui apparait ensuite.
+ */
+const DEFEAT_CARDS: Card[] = [
+  { title: 'Raté…', text: 'Rien de grave : le cristal sera réparé.' },
+  { title: 'Un conseil', text: 'Bâtissez une tourelle laser, puis relancez la vague.' },
+];
+
 /** Demi-largeur de l'étiquette « NOYAU » de la scène, marge comprise (px). */
 const LABEL_REACH = 82;
 
@@ -102,11 +129,21 @@ export function Tutorial() {
     state => !!state.buildingPositions['hutte'] && (state.buildingLevels['hutte'] ?? 0) === 0,
   );
   const card = step === BUILD_STEP && hutPosed ? Math.max(readCard, PAY_CARD) : readCard;
+  const fighting = useGameStore(state => state.waveActive) && step === WAVE_STEP;
+  // L'issue est effacee des que le joueur ferme le panneau de fin de vague,
+  // alors que les cartes de cloture defilent encore : on la retient ici. En
+  // cas de defaite le magasin ecrit l'issue avant de changer d'etape, donc
+  // elle est deja la au premier rendu de la cloture.
+  const outcome = useGameStore(state => state.lastWaveOutcome?.type);
+  const lostRef = useRef(false);
+  if (step !== END_STEP) lostRef.current = false;
+  else if (outcome) lostRef.current = outcome === 'defeat';
+  const lost = lostRef.current;
 
   // Chaque etape du magasin repart de sa premiere carte.
   useEffect(() => { setCard(0); }, [step]);
 
-  const cards = CARDS[step];
+  const cards = step === END_STEP && lost ? DEFEAT_CARDS : CARDS[step];
 
   // La derniere etape n'attend aucune action : elle defile puis se ferme.
   useEffect(() => {
@@ -150,7 +187,7 @@ export function Tutorial() {
   }, [shown]);
 
   if (step >= TUTORIAL_DONE || !cards) return null;
-  const def = cards[card];
+  const def = fighting ? FIGHT_CARD : cards[card];
   if (!def) return null;
 
   const isLastStep = step === TUTORIAL_DONE - 1;
@@ -167,7 +204,7 @@ export function Tutorial() {
     >
       <AnimatePresence mode="wait">
         <motion.div
-          key={`${step}-${card}`}
+          key={fighting ? 'combat' : `${step}-${card}${lost ? '-perdu' : ''}`}
           initial={{ opacity: 0, y: -10, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -10, scale: 0.97 }}
@@ -186,7 +223,7 @@ export function Tutorial() {
                     className="h-full rounded-full transition-all duration-300"
                     style={{
                       backgroundColor: TUTORIAL_COLOR,
-                      width: i < step ? '100%' : i === step ? `${((card + 1) / group.length) * 100}%` : '0%',
+                      width: i < step ? '100%' : i === step ? `${fighting ? 100 : ((card + 1) / group.length) * 100}%` : '0%',
                     }}
                   />
                 </div>
