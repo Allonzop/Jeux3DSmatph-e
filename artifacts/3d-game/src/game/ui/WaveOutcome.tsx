@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useGameStore, Resources } from '../store';
+import { useGameStore, Resources, TUTORIAL_DONE } from '../store';
 import { sfx } from '../sfx';
 
 const RESOURCE_LABELS: Record<keyof Resources, { label: string; color: string }> = {
@@ -49,6 +49,21 @@ export function WaveOutcome() {
     return () => clearTimeout(t);
   }, [outcome, levelUp, clearWaveOutcome]);
 
+  // Téléphone couché, pendant le tutoriel : la carte du tutoriel est rangée à
+  // droite (voir `ui/Tutorial.tsx`, même largeur et même marge qu'ici) et le
+  // panneau, centré, lui mangeait le début de ses deux lignes. Il se centre
+  // alors dans l'espace qui reste à gauche de la carte. La décision est prise
+  // à l'apparition du panneau et gardée jusqu'à sa fermeture : les cartes de
+  // clôture se ferment toutes seules avant lui, et il ne doit pas glisser
+  // vers le centre sous le doigt qui va le toucher.
+  const tutorialShown = useGameStore((state) => state.tutorialStep < TUTORIAL_DONE);
+  const besideCard = useRef(false);
+  const seen = useRef<typeof outcome>(null);
+  if (outcome !== seen.current) {
+    seen.current = outcome;
+    besideCard.current = !!outcome && tutorialShown;
+  }
+
   return (
     <AnimatePresence>
       {outcome && !levelUp && (
@@ -58,7 +73,11 @@ export function WaveOutcome() {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.9, y: -8 }}
           transition={{ type: 'spring', stiffness: 300, damping: 22 }}
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-auto w-[min(20rem,85vw)]"
+          className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-auto w-[min(20rem,85vw)] ${
+            besideCard.current
+              ? 'couche:left-[calc((100vw-min(21rem,35vw)-0.75rem-var(--safe-right))/2)]'
+              : ''
+          }`}
           onClick={clearWaveOutcome}
         >
           <div
