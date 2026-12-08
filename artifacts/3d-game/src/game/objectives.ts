@@ -82,7 +82,9 @@ export function nextObjective(state: GameState): Objective {
   }
 
   if (state.waveFailed) {
-    return { text: `Reprenez la vague ${state.waveNumber}`, detail: 'Renforcez d’abord' };
+    // « avant », pas « d’abord » : à 320 px de large le bandeau coupait le
+    // numéro de vague dès la vague 10 (« Reprenez la vague… »).
+    return { text: `Reprenez la vague ${state.waveNumber}`, detail: 'Renforcez avant' };
   }
 
   // Paliers de mi-partie : chacun pousse vers une mecanique pas encore vue.
@@ -110,7 +112,9 @@ export function nextObjective(state: GameState): Objective {
     return {
       text: wouldDouble
         ? 'Une seconde hutte doublerait vos boulons'
-        : 'Une seconde hutte augmenterait vos boulons',
+        // Court exprès : le bandeau fait 20 rem au plus et tronque au-delà
+        // d'une quarantaine de signes (« …augmenterait vos boul… » à 430 px).
+        : 'Une seconde hutte : plus de boulons',
     };
   }
 
