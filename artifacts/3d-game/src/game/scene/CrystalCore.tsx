@@ -210,6 +210,7 @@ export function CrystalCore() {
           des monstres, ou il y en avait un par monstre blesse. */}
       <Html position={[0, 4.8, 0]} center distanceFactor={undefined} zIndexRange={[40, 0]} calculatePosition={labelPosition} style={{ pointerEvents: 'none' }}>
         <div
+          data-core-label
           className="px-2.5 py-1 rounded-xl border backdrop-blur-md text-center whitespace-nowrap"
           style={{
             backgroundColor: 'rgba(9,14,28,0.82)',
