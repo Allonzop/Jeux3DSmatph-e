@@ -30,6 +30,24 @@ const POOL = 6;
 /** Marge intérieure : au-delà, un monstre est considéré hors cadre. */
 const INSET = 56;
 
+/**
+ * Les blocs du HUD qu'une flèche ne doit pas recouvrir, marqués
+ * `data-threat-avoid` dans `HUD.tsx`. Le rectangle intérieur ci-dessus est le
+ * même sur les quatre bords, alors que le HUD occupe bien plus que 56 px en
+ * haut et en bas : une flèche tombait sur le mot « noyau » du panneau de
+ * vague, sur les pouvoirs, sur le bandeau d'objectif.
+ */
+const AVOID_SELECTOR = '[data-threat-avoid]';
+/** Demi-encombrement d'une flèche, plus un peu d'air. */
+const HALF_W = 26;
+const HALF_H = 14;
+/**
+ * Les rectangles sont relus à cet intervalle (ms) : le HUD ne bouge presque
+ * pas. En temps et non en images — compté en images, un appareil lent gardait
+ * plus d'une seconde des rectangles d'avant l'apparition du panneau de vague.
+ */
+const AVOID_REFRESH_MS = 200;
+
 export function ThreatMarkers() {
   const refs = useRef<(HTMLDivElement | null)[]>([]);
   const playerLevel = useGameStore((s) => s.playerLevel);
@@ -38,6 +56,59 @@ export function ThreatMarkers() {
   useEffect(() => {
     let raf = 0;
     const screen = { x: 0, y: 0 };
+    const pos = { x: 0, y: 0 };
+    const avoid: { left: number; right: number; top: number; bottom: number }[] = [];
+    let avoidReadAt = -Infinity;
+
+    const readAvoid = () => {
+      const now = performance.now();
+      if (now - avoidReadAt < AVOID_REFRESH_MS) return;
+      avoidReadAt = now;
+      avoid.length = 0;
+      document.querySelectorAll(AVOID_SELECTOR).forEach((node) => {
+        const r = node.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) return;
+        avoid.push({
+          left: r.left - HALF_W,
+          right: r.right + HALF_W,
+          top: r.top - HALF_H,
+          bottom: r.bottom + HALF_H,
+        });
+      });
+    };
+
+    /**
+     * Sort `pos` des blocs du HUD, par le plus court chemin vers l'intérieur
+     * de l'écran : jamais vers le bord, où il n'y a plus de place. Deux passes,
+     * parce que sortir d'un bloc peut faire entrer dans le voisin.
+     */
+    const clear = (cx: number, cy: number, h: number) => {
+      for (let pass = 0; pass < 2; pass++) {
+        for (const r of avoid) {
+          if (pos.x <= r.left || pos.x >= r.right || pos.y <= r.top || pos.y >= r.bottom) continue;
+          const toX = pos.x > cx ? r.left : r.right;
+          const toY = pos.y > cy ? r.top : r.bottom;
+          // Un bloc qui traverse le centre n'offre pas de sortie de ce côté.
+          const okX = pos.x > cx ? toX > cx : toX < cx;
+          const okY = pos.y > cy ? toY > cy : toY < cy;
+          const costX = okX ? Math.abs(toX - pos.x) : Infinity;
+          const costY = okY ? Math.abs(toY - pos.y) : Infinity;
+          if (costX === Infinity && costY === Infinity) {
+            // Bloc à cheval sur le centre dans les deux sens (les pouvoirs,
+            // remontés à mi-hauteur sur un écran de 320 × 568) : aucune sortie
+            // vers l'intérieur. On sort alors par le haut ou le bas, au plus
+            // près, tant que la flèche reste à l'écran.
+            const up = r.top >= HALF_H ? pos.y - r.top : Infinity;
+            const down = r.bottom <= h - HALF_H ? r.bottom - pos.y : Infinity;
+            if (up === Infinity && down === Infinity) continue;
+            pos.y = up <= down ? r.top : r.bottom;
+            continue;
+          }
+          if (costY <= costX) pos.y = toY;
+          else pos.x = toX;
+        }
+      }
+    };
 
     const loop = () => {
       raf = requestAnimationFrame(loop);
@@ -112,8 +183,12 @@ export function ThreatMarkers() {
           Math.abs(dx) > 1e-4 ? halfW / Math.abs(dx) : Infinity,
           Math.abs(dy) > 1e-4 ? halfH / Math.abs(dy) : Infinity,
         );
-        const px = cx + dx * t;
-        const py = cy + dy * t;
+        pos.x = cx + dx * t;
+        pos.y = cy + dy * t;
+        if (used === 0) readAvoid();
+        clear(cx, cy, h);
+        const px = pos.x;
+        const py = pos.y;
 
         el.style.opacity = '1';
         el.style.transform = `translate3d(${px}px, ${py}px, 0) translate(-50%, -50%)`;

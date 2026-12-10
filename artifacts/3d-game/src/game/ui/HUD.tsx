@@ -62,6 +62,7 @@ export function HUD() {
     <div className="fixed inset-0 pointer-events-none z-[100] flex flex-col justify-between overflow-hidden">
       {/* ---------- Haut : ressources, progression ---------- */}
       <div
+        data-threat-avoid
         className="flex flex-col items-center gap-1.5 couche:flex-row couche:justify-between couche:gap-3"
         style={{
           paddingTop: 'calc(0.6rem + var(--safe-top))',
@@ -152,7 +153,7 @@ export function HUD() {
           {/* Vue et pouvoirs côte à côte : la rangée les empêche de se
               recouvrir, ce que deux blocs placés chacun de leur côté
               faisaient dès qu'un pouvoir s'ouvrait. */}
-          <div className="flex items-end gap-2 min-w-0">
+          <div data-threat-avoid className="flex items-end gap-2 min-w-0">
             <CameraControls />
             <PowerButtons />
           </div>
@@ -164,6 +165,7 @@ export function HUD() {
               chevauchaient de 5 px : sous 340 px ils perdent un peu de marge
               interieure, rien d'autre ne change. */}
           <button
+            data-threat-avoid
             onClick={() => { sfx.tap(); setSheetOpen(true); }}
             className={`pointer-events-auto shrink-0 flex items-center gap-2 bg-[#1e2336ee] backdrop-blur-md border rounded-2xl px-4 max-[340px]:px-2.5 py-3 text-white font-black uppercase tracking-wider text-[clamp(0.7rem,3vw,0.8rem)] active:scale-95 transition-transform ${
               tutorialStep === 2 ? 'animate-pulse' : 'border-white/12'
@@ -216,6 +218,7 @@ export function HUD() {
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: 20 }}
                   transition={{ duration: 0.18 }}
+                  data-threat-avoid
                   className="pointer-events-auto bg-black/65 backdrop-blur-md rounded-2xl p-3 border border-red-500/30 flex flex-col items-end gap-1.5 w-[min(11rem,44vw)]"
                 >
                   <span className="text-red-400 font-black uppercase tracking-wider text-[0.78rem]">
@@ -299,7 +302,7 @@ function ObjectiveChip() {
       className="absolute left-1/2 -translate-x-1/2 pointer-events-none w-[min(20rem,88vw)]"
       style={{ top: 'calc(var(--hud-stack) + var(--safe-top))' }}
     >
-      <div className="bg-[#0f172ae0] backdrop-blur-md border border-white/12 rounded-xl px-3 py-2 flex items-center gap-2">
+      <div data-threat-avoid className="bg-[#0f172ae0] backdrop-blur-md border border-white/12 rounded-xl px-3 py-2 flex items-center gap-2">
         <span className="w-1.5 h-1.5 rounded-full bg-amber-300 shrink-0 shadow-[0_0_8px_#fbbf24]" />
         <span className="text-white/90 text-[clamp(0.72rem,3.1vw,0.82rem)] font-bold leading-tight truncate">
           {objective.text}
