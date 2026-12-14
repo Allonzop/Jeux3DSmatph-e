@@ -11,6 +11,14 @@ Format : ce qui a été fait, comment ça a été vérifié, ce qui reste ouvert
 
 ---
 
+## 2026-12-14 — Les nombres à virgule s'écrivent avec une virgule
+
+**Fait.** Première tâche non cochée du backlog. `gamedata.ts` gagne `formatDecimal(valeur, décimales = 1)` — `toFixed` puis le point remplacé par une virgule — rangé à côté de `formatCountdown`. Il remplace les cinq `toFixed` montrés au joueur : portée et rayon d'explosion / zone de gel dans `ui/BuildingPopup.tsx` (valeur actuelle et suivante), bonus actuel et suivant des pistes du commandant dans `ui/HeroPanel.tsx`. Cherché d'autres nombres à point dans les textes du jeu (`ui/`, `scene/`, `objectives.ts`, `gamedata.ts`, `store.ts`) : aucun ; `formatAmount` (`ui/HUD.tsx`) écrivait déjà « 1,2M ». Le seul `toFixed` restant est une clé de cache dans `characters/ToonHumanoid.tsx`, pas un affichage — non touché.
+
+**Vérifié.** `screens.mjs 390 844 … hero,bld`, les deux captures ouvertes : fiche de la tourelle « Portée 9,8 → 10,5 » ; fiche du commandant « +0,0 unités → +0,9 » et « +0,0 unités/sec → +0,6 », « +0 dégâts/sec → +18 » inchangé. Aucune erreur console. typecheck 6 projets OK ; `wave.mjs --check` 3/3 ; `studio selftest` 5/5 ; `shot.mjs --village` ouverte, inchangée, aucune erreur.
+
+**Pas fait / à juger.** Le rayon d'explosion du mortier et la zone de gel du cryo passent par la même fonction mais n'ont pas été regardés à l'image (la fiche capturée est celle de la tourelle laser). Vu sur la fiche du commandant, non traité : « +0,0 unités » au niveau 0 d'une piste se lirait mieux « +0 » ; les temps de recharge des pouvoirs s'écrivent « 22s » sans espace alors que la fiche de bâtiment écrit « 10 s ». Petits, pas ajoutés au backlog. Reste une case ouverte : la rangée vue + pouvoirs à 320×568 pendant une vague. Rien d'essayé sans succès.
+
 ## 2026-12-10 — Les flèches de menace ne se posent plus sur le HUD
 
 **Fait.** Backlog vide (hors « En attente d'Allonzo ») : passé les écrans en revue avec `screens.mjs 390 844`. Sur l'annonce de vague, une flèche de menace recouvrait le mot « noyau » du panneau de vague (« n▼15y »). Cause : `ui/ThreatMarkers.tsx` range les flèches sur un rectangle à 56 px des quatre bords, alors que le HUD occupe ~140 px en haut et jusqu'à 250 px en bas. Ajouté au backlog et traité. Cinq blocs du HUD portent `data-threat-avoid` dans `ui/HUD.tsx` (rangée du haut, bandeau d'objectif, vue + pouvoirs, « Construire », panneau de vague) ; la boucle des flèches relit leurs rectangles toutes les 200 ms (seulement s'il y a une flèche à poser) et sort chaque flèche du bloc qu'elle touche par le plus court chemin **vers l'intérieur de l'écran** ; deux passes, car sortir d'un bloc peut faire entrer dans le voisin. Aucun rendu React ajouté, la réserve de 6 flèches et la règle « hors cadre » (56 px) sont inchangées.

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useGameStore, ResourceType } from '../store';
 import { HERO_TRACKS, trackBonus, POWERS } from '../hero';
 import { titleForLevel } from '../progress';
+import { formatDecimal } from '../gamedata';
 import { ResourceIcon, CloseIcon } from './icons';
 import { CharacterPortrait } from './CharacterPortrait';
 import { heroDef } from '../characters/defs';
@@ -99,10 +100,10 @@ export function HeroPanel({ open, onClose }: { open: boolean; onClose: () => voi
 
                     <div className="flex items-center justify-between gap-3 mt-2.5">
                       <div className="text-[0.72rem] font-mono text-white/70">
-                        +{trackBonus(track, level).toFixed(track.perLevel < 1 ? 1 : 0)} {track.unit}
+                        +{formatDecimal(trackBonus(track, level), track.perLevel < 1 ? 1 : 0)} {track.unit}
                         {!maxed && (
                           <span className="text-emerald-300">
-                            {' '}→ +{trackBonus(track, level + 1).toFixed(track.perLevel < 1 ? 1 : 0)}
+                            {' '}→ +{formatDecimal(trackBonus(track, level + 1), track.perLevel < 1 ? 1 : 0)}
                           </span>
                         )}
                       </div>

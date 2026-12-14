@@ -8,6 +8,7 @@ import {
   MARCHE_LOOT_BONUS,
   upgradeDurationMs,
   formatCountdown,
+  formatDecimal,
   type BuildingRole,
   type TurretStats,
 } from '../gamedata';
@@ -82,13 +83,13 @@ function TurretSheet({ stats, next }: { stats: TurretStats | null; next?: Turret
   const nextDps = next ? Math.round(next.dps * zoneFx.towerDamage * planetMult) : undefined;
   const rows: { label: string; value: string; nextValue?: string }[] = [
     { label: 'Dégâts', value: `${dps}/sec`, nextValue: next ? `${nextDps}/sec` : undefined },
-    { label: 'Portée', value: stats.range.toFixed(1), nextValue: next ? next.range.toFixed(1) : undefined },
+    { label: 'Portée', value: formatDecimal(stats.range), nextValue: next ? formatDecimal(next.range) : undefined },
   ];
   if (stats.splash > 0) {
     rows.push({
       label: stats.mode === 'cryo' ? 'Zone de gel' : 'Rayon d’explosion',
-      value: stats.splash.toFixed(1),
-      nextValue: next && next.splash > 0 ? next.splash.toFixed(1) : undefined,
+      value: formatDecimal(stats.splash),
+      nextValue: next && next.splash > 0 ? formatDecimal(next.splash) : undefined,
     });
   }
   if (stats.slow > 0) {

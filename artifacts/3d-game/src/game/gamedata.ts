@@ -426,6 +426,15 @@ export function formatCountdown(ms: number): string {
   return s >= 60 ? `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s` : `${s} s`;
 }
 
+/**
+ * Un nombre à décimales tel qu'on l'écrit en français : « 9,8 », pas « 9.8 ».
+ * À employer pour tout nombre non entier montré au joueur, à la place de
+ * `toFixed` seul.
+ */
+export function formatDecimal(value: number, digits = 1): string {
+  return value.toFixed(digits).replace('.', ',');
+}
+
 export const BUILDINGS: Record<string, BuildingData> = Object.fromEntries(
   Object.entries(BASE_BUILDINGS).map(([id, b]) => [
     id,
