@@ -30,6 +30,14 @@ vague, pouvoirs) à une taille donnée, d'un coup :
 node tools/game-check/screens.mjs 844 390 /tmp/ecrans      # téléphone couché
 ```
 
+Pour le HUD lui-même — où sont la vue, les pouvoirs, « Construire » et le
+panneau de vague, au calme puis pendant une vague — avec les rectangles en
+chiffres :
+
+```bash
+node tools/game-check/hud.mjs /tmp/hud 320x568 390x844 844x390
+```
+
 `--wait <ms>` allonge l'attente avant la capture. Le défaut est 30 s, et ce
 n'est pas de la prudence excessive : le rendu logiciel tourne à quelques images
 par seconde, et l'apparition des bâtiments borne son pas de temps, donc elle

@@ -149,39 +149,45 @@ export function HUD() {
           paddingRight: 'calc(0.75rem + var(--safe-right))',
         }}
       >
+        {/* Deux colonnes, pas deux rangées. En rangées, la vue et les
+            pouvoirs se posaient au-dessus du plus haut des deux blocs du bas :
+            le panneau de vague (128 px) les remontait au milieu de l'écran,
+            par-dessus le village, à 320×568. En colonnes, la vue ne dépend
+            que de « Construire », et les pouvoirs — qui ont la largeur du
+            panneau de vague — se rangent au-dessus de lui, sous le pouce
+            droit. Vue et pouvoirs ne sont plus dans la même colonne : ils ne
+            peuvent toujours pas se recouvrir. */}
         <div className="flex items-end justify-between gap-3">
-          {/* Vue et pouvoirs côte à côte : la rangée les empêche de se
-              recouvrir, ce que deux blocs placés chacun de leur côté
-              faisaient dès qu'un pouvoir s'ouvrait. */}
-          <div data-threat-avoid className="flex items-end gap-2 min-w-0">
-            <CameraControls />
-            <PowerButtons />
+          <div className="shrink-0 flex flex-col items-start gap-2">
+            <div data-threat-avoid>
+              <CameraControls />
+            </div>
+
+            {/* Construire. A 320 px de large, les deux boutons du bas se
+                chevauchaient de 5 px : sous 340 px ils perdent un peu de marge
+                interieure, rien d'autre ne change. */}
+            <button
+              data-threat-avoid
+              onClick={() => { sfx.tap(); setSheetOpen(true); }}
+              className={`pointer-events-auto shrink-0 flex items-center gap-2 bg-[#1e2336ee] backdrop-blur-md border rounded-2xl px-4 max-[340px]:px-2.5 py-3 text-white font-black uppercase tracking-wider text-[clamp(0.7rem,3vw,0.8rem)] active:scale-95 transition-transform ${
+                tutorialStep === 2 ? 'animate-pulse' : 'border-white/12'
+              }`}
+              style={
+                tutorialStep === 2
+                  ? { borderColor: TUTORIAL_COLOR, boxShadow: TUTORIAL_RING_GLOW }
+                  : undefined
+              }
+            >
+              <HammerIcon className="w-[clamp(1rem,4vw,1.25rem)] h-[clamp(1rem,4vw,1.25rem)] text-amber-300" />
+              Construire
+            </button>
           </div>
-          <ComboMeter />
-        </div>
 
-        <div className="flex items-end justify-between gap-3">
-          {/* Construire. A 320 px de large, les deux boutons du bas se
-              chevauchaient de 5 px : sous 340 px ils perdent un peu de marge
-              interieure, rien d'autre ne change. */}
-          <button
-            data-threat-avoid
-            onClick={() => { sfx.tap(); setSheetOpen(true); }}
-            className={`pointer-events-auto shrink-0 flex items-center gap-2 bg-[#1e2336ee] backdrop-blur-md border rounded-2xl px-4 max-[340px]:px-2.5 py-3 text-white font-black uppercase tracking-wider text-[clamp(0.7rem,3vw,0.8rem)] active:scale-95 transition-transform ${
-              tutorialStep === 2 ? 'animate-pulse' : 'border-white/12'
-            }`}
-            style={
-              tutorialStep === 2
-                ? { borderColor: TUTORIAL_COLOR, boxShadow: TUTORIAL_RING_GLOW }
-                : undefined
-            }
-          >
-            <HammerIcon className="w-[clamp(1rem,4vw,1.25rem)] h-[clamp(1rem,4vw,1.25rem)] text-amber-300" />
-            Construire
-          </button>
+          <div className="flex flex-col items-end gap-2 min-w-0">
+            <ComboMeter />
+            <PowerButtons />
 
-          {/* Vague */}
-          <div className="flex flex-col items-end gap-1.5 min-w-0">
+            {/* Vague */}
             {/* Pas de `mode="wait"` ici, et c'est deliberé. Avec lui, le
                 panneau de vague n'apparaissait jamais : l'AnimatePresence
                 attendait la fin de la sortie du bouton « Lancer la vague »,

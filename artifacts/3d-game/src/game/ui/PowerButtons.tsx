@@ -7,7 +7,8 @@ import { PowerGlyph } from './HeroPanel';
 /**
  * Les boutons de pouvoir.
  *
- * Un bouton par pouvoir ouvert, au-dessus du panneau de vague. La recharge est
+ * Un bouton par pouvoir ouvert, au-dessus du panneau de vague (colonne de
+ * droite du HUD). La recharge est
  * lue dix fois par seconde dans `heroPowers` — pas soixante : la jauge paraît
  * continue et le HUD ne se re-rend pas à chaque image.
  *
@@ -31,7 +32,7 @@ export function PowerButtons() {
   if (available.length === 0) return null;
 
   return (
-    <div className="flex items-end gap-2">
+    <div data-threat-avoid className="flex items-end gap-2">
       {available.map((id) => {
         const power = POWERS[id];
         const ratio = cooldownRatio(id, now);
