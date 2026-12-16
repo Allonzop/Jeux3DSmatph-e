@@ -60,7 +60,11 @@ async function scenario(name, save, steps) {
   try {
     await steps(page);
   } catch (e) {
-    errors.push(`étape: ${e.message.split('\n')[0]}`);
+    // Playwright met le sélecteur en cause sur une ligne à part (« waiting for
+    // locator(...) ») : sans elle, un clic qui n'aboutit pas ne dit pas lequel.
+    const lines = e.message.replace(/\x1b\[[0-9;]*m/g, '').split('\n');
+    const waiting = lines.find((l) => l.includes('waiting for'));
+    errors.push(`étape: ${lines[0]}${waiting ? ` — ${waiting.trim().replace(/^- /, '')}` : ''}`);
   }
   await page.waitForTimeout(1500);
   results.push({ name, errors: [...new Set(errors)] });
@@ -184,7 +188,7 @@ await scenario('deux tourelles + déplacer la seconde', makeSave({
 }), async (page) => {
   await page.locator('button:has-text("Construire")').first().click();
   await page.waitForTimeout(800);
-  await page.locator('button[title="Tourelle laser n°2 — améliorer"]').click();
+  await page.locator('button[aria-label="Tourelle laser n°2 — améliorer"]').click();
   await page.waitForTimeout(700);
   const selected = await page.evaluate(() => window.__villageStore.getState().selectedBuilding);
   if (selected !== 'tourelle#2') throw new Error(`la puce n°2 a sélectionné "${selected}", pas tourelle#2`);
@@ -262,6 +266,6 @@ for (const r of results) {
   const ok = r.errors.length === 0;
   if (!ok) bad++;
   console.log(`${ok ? 'OK   ' : 'ÉCHEC'} ${r.name}`);
-  for (const e of r.errors.slice(0, 4)) console.log(`        ${e.slice(0, 150)}`);
+  for (const e of r.errors.slice(0, 4)) console.log(`        ${e.slice(0, 240)}`);
 }
 process.exit(bad ? 1 : 0);
