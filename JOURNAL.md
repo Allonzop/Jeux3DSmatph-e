@@ -17,7 +17,7 @@ Format : ce qui a été fait, comment ça a été vérifié, ce qui reste ouvert
 
 **Vérifié.** `smoke.mjs` : 7 sur 7 (« deux tourelles + déplacer la seconde » compris, donc sélection de `tourelle#2`, déplacement, pose, niveaux inchangés). Format du nouveau message contrôlé à part sur un clic volontairement introuvable : `locator.click: Timeout 800ms exceeded. — waiting for locator('button[title="zz"]')`. typecheck 6 projets OK ; `wave.mjs --check` 3/3 ; `studio selftest` 5/5 ; `shot.mjs --village` ouverte, inchangée, aucune erreur.
 
-**Pas fait / à juger.** Le nouveau message n'a pas été vu dans une vraie exécution de `smoke.mjs` en échec (seulement reproduit à part), et le contrôle à part a été fait avant le retrait des codes couleur. La puce n'a plus d'infobulle `title` : sans importance au doigt, non rétablie. Le backlog ne contient plus que l'équilibrage du combat « au ressenti », qui demande un vrai joueur. Rien d'essayé sans succès.
+**Pas fait / à juger.** Le nouveau message n'a pas été vu dans une vraie exécution de `smoke.mjs` en échec (seulement reproduit à part), et le contrôle à part a été fait avant le retrait des codes couleur. La puce n'a plus d'infobulle `title` : sans importance au doigt, non rétablie. Le backlog n'a plus de tâche pour l'agent : la prochaine séance joue au jeu pour en trouver une. Rien d'essayé sans succès.
 
 ## 2026-12-15 — Le bas du HUD en deux colonnes : la vue et les pouvoirs ne remontent plus sur le village
 
