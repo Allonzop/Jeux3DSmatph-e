@@ -11,6 +11,14 @@ Format : ce qui a été fait, comment ça a été vérifié, ce qui reste ouvert
 
 ---
 
+## 2026-12-17 — Menu Construire : l'en-tête du noyau ne se coupe plus
+
+**Fait.** Backlog vide (hors « En attente d'Allonzo ») : passé les écrans en revue avec `screens.mjs 390 844` et `shot.mjs --empty`. Dans le menu Construire, la première carte de l'onglet Défense avait son en-tête brisé en quatre : « Noyau de / cristal » et « rang / 0/3 », chacun sur deux lignes, le bouton « Renforcer » ne laissant que ~150 px. Ajouté au backlog et traité. `ui/BuildSheet.tsx`, `CoreCard` : la ligne nom + rang passe en `flex-wrap` (`gap-x-2`), nom et rang en `whitespace-nowrap`. Le rang entier passe sous le nom quand la place manque. Même remède que la fiche de bâtiment le 24/11.
+
+**Vérifié.** `screens.mjs … build` à 320×568, 360×640 et 390×844 ; captures 320 et 390 ouvertes : « Noyau de cristal » sur une ligne, « rang 0/3 » dessous, carte un peu moins haute qu'avant à 390 (la description tient en deux lignes). Aucune erreur console. typecheck 6 projets OK ; `wave.mjs --check` 3/3 ; `studio selftest` 5/5 ; `shot.mjs --village` sans erreur.
+
+**Pas fait / à juger.** La capture à 360 a été produite mais pas ouverte. L'état « Max » de la carte (rang 3/3) n'a pas été regardé. `shot.mjs --village` de fin de séance n'a pas été ouverte (le changement ne touche que la feuille Construire). Vu, ajouté au backlog, non traité : à 320 px « Tourelle laser » est tronqué en « Tourelle l… ». Vu, non ajouté : l'onglet « PRODUCTION » touche presque ses bords à 390 et 320 ; dans `screens.mjs` les écrans victoire/défaite affichent « Vague 3 » avec l'objectif « Lancez votre première vague », artefact de l'outil et non du jeu. Toujours ouverts depuis le 14/12 : « +0,0 unités » au niveau 0 d'une piste, « 22s » sans espace dans la fiche du commandant. Rien d'essayé sans succès.
+
 ## 2026-12-16 — `smoke.mjs` repasse 7 sur 7 : le scénario visait un libellé disparu
 
 **Fait.** Première tâche non cochée du backlog. C'est le scénario qui était faux, pas le jeu. Le clic qui n'aboutissait pas était le deuxième, la puce « n°2 » du menu Construire : `smoke.mjs` la cherchait par `button[title="Tourelle laser n°2 — améliorer"]`, or depuis le commit d58b315 (« exemplaires posés ouverts par des boutons de 44 px ») ce bouton de `ui/BuildSheet.tsx` porte ce texte en `aria-label` et n'a plus de `title`. Le sélecteur passe à `aria-label` ; rien de changé dans le jeu. Au passage, `smoke.mjs` ne gardait que la première ligne de l'erreur Playwright (« locator.click: Timeout 30000ms exceeded »), qui ne dit pas quel clic : il y ajoute désormais la ligne « waiting for locator(...) », sans les codes couleur. C'est ce qui avait rendu cet échec illisible le 15/12.

@@ -298,9 +298,13 @@ function CoreCard() {
         </svg>
       </div>
       <div className="min-w-0 flex-1">
-        <div className="flex items-baseline gap-2">
-          <span className="font-bold text-white text-[0.92rem]">Noyau de cristal</span>
-          <span className="text-[0.74rem] font-mono text-cyan-200/90">
+        {/* Le nom et le rang ne se coupent jamais en leur milieu : a cote du
+            bouton "Renforcer" il reste ~150 px a 390, et les deux se
+            brisaient chacun sur deux lignes ("Noyau de / cristal", "rang /
+            0/3"). Quand la place manque, le rang entier passe sous le nom. */}
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <span className="font-bold text-white text-[0.92rem] whitespace-nowrap">Noyau de cristal</span>
+          <span className="text-[0.74rem] font-mono text-cyan-200/90 whitespace-nowrap">
             rang {coreLevel}/{CORE_MAX_LEVEL}
           </span>
         </div>
